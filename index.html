@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#135D66">
+<title>نظام محاكاة الشركات</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+</head>
+<body>
+    <!-- شاشة التحميل -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loader-container">
+            <div class="loader-logo"><i class="fas fa-fingerprint"></i></div>
+<h2>نظام محاكاة الشركات</h2>
+            <div class="loader-bar"><div class="loader-progress"></div></div>
+            <p>جاري تحميل النظام...</p>
+        </div>
+    </div>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fas fa-fingerprint"></i>
+<h1>نظام محاكاة الشركات</h1>
+<p>منصة محاكاة بيئة العمل المؤسسي</p>
+
+            </div>
+            <div class="login-body">
+                <h2>تسجيل الدخول</h2>
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> اسم المستخدم</label>
+                    <input type="text" id="loginUsername" class="form-input" placeholder="admin" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> كلمة المرور</label>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" autocomplete="current-password">
+                </div>
+                <div id="loginError" class="login-error"></div>
+                <button class="btn btn-primary btn-block" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                </button>
+                <div class="login-hint">
+                    <i class="fas fa-info-circle"></i>
+                    أول مرة؟ استخدم: <code>admin</code> / <code>admin123</code>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- التطبيق الرئيسي -->
+    <div id="appContainer" style="display:none">
+
+    <!-- الشريط الجانبي -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-clock"></i>
+                <div>
+<h2>نظام محاكاة الشركات</h2>
+<span>منصة محاكاة بيئة العمل</span>
+
+                </div>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-times"></i></button>
+        </div>
+        <nav class="sidebar-menu">
+            <ul>
+                <li class="active" data-page="dashboard"><i class="fas fa-home"></i><span>لوحة التحكم</span></li>
+                <li data-page="attendance"><i class="fas fa-fingerprint"></i><span>بصمة الحضور والانصراف</span></li>
+                <li data-page="employees"><i class="fas fa-users"></i><span>إدارة الموظفين</span></li>
+                <li data-page="departments"><i class="fas fa-building"></i><span>الأقسام والوظائف</span></li>
+                <li data-page="reports"><i class="fas fa-chart-bar"></i><span>تقارير الحضور</span></li>
+                <li data-page="salaries"><i class="fas fa-money-bill-wave"></i><span>الرواتب والخصومات</span></li>
+                <li data-page="leaves"><i class="fas fa-umbrella-beach"></i><span>الإجازات</span></li>
+                <li data-page="holidays"><i class="fas fa-calendar-day"></i><span>العطل الرسمية</span></li>
+                <li data-page="audit"><i class="fas fa-clipboard-list"></i><span>سجل التدقيق</span></li>
+                <li data-page="settings"><i class="fas fa-cog"></i><span>الإعدادات</span></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="time-display">
+                <i class="fas fa-clock"></i>
+                <div><span id="currentTime">--:--:--</span><small id="currentDate">--</small></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content" id="mainContent">
+        <header class="topbar">
+            <button class="menu-btn" id="menuBtn"><i class="fas fa-bars"></i></button>
+            <div class="topbar-title">
+                <h1 id="pageTitle">لوحة التحكم</h1>
+<p id="pageSubtitle">نظرة عامة على نظام محاكاة الشركات</p>
+            </div>
+            <div class="topbar-actions">
+                <button class="action-btn" id="themeToggleBtn" title="تبديل الوضع"><i class="fas fa-moon"></i></button>
+                <button class="action-btn" id="quickAttendanceBtn" title="بصمة سريعة"><i class="fas fa-fingerprint"></i></button>
+                <div class="user-profile">
+                    <div class="user-avatar"><i class="fas fa-user-shield"></i></div>
+                    <div class="user-info"><strong>المدير</strong><small>مسؤول النظام</small></div>
+                    <div class="user-menu">
+                        <button class="user-menu-btn" id="userMenuBtn"><i class="fas fa-chevron-down"></i></button>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="#" id="changePasswordBtn"><i class="fas fa-key"></i> تغيير كلمة المرور</a>
+                            <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="page-container">
+            <!-- ============ لوحة التحكم ============ -->
+            <section class="page active" id="page-dashboard">
+                <div class="stats-grid">
+                    <div class="stat-card stat-primary"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-info"><h3 id="totalEmployees">0</h3><p>الموظفون النشطون</p></div></div>
+                    <div class="stat-card stat-success"><div class="stat-icon"><i class="fas fa-user-check"></i></div><div class="stat-info"><h3 id="presentToday">0</h3><p>الحاضرون اليوم</p></div></div>
+                    <div class="stat-card stat-danger"><div class="stat-icon"><i class="fas fa-user-times"></i></div><div class="stat-info"><h3 id="absentToday">0</h3><p>الغائبون اليوم</p></div></div>
+                    <div class="stat-card stat-info"><div class="stat-icon"><i class="fas fa-umbrella-beach"></i></div><div class="stat-info"><h3 id="onLeaveToday">0</h3><p>في إجازة اليوم</p></div></div>
+                    <div class="stat-card stat-warning"><div class="stat-icon"><i class="fas fa-building"></i></div><div class="stat-info"><h3 id="totalDepartments">0</h3><p>عدد الأقسام</p></div></div>
+                    <div class="stat-card stat-secondary"><div class="stat-icon"><i class="fas fa-user-slash"></i></div><div class="stat-info"><h3 id="inactiveEmployees">0</h3><p>الموظفون المعطّلون</p></div></div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-header"><h3><i class="fas fa-chart-line"></i> الحضور آخر 30 يوم</h3></div>
+                        <div class="card-body"><canvas id="chartAttendance30"></canvas></div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-header"><h3><i class="fas fa-chart-pie"></i> توزيع الموظفين على الأقسام</h3></div>
+                        <div class="card-body"><canvas id="chartDeptPie"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-header"><h3><i class="fas fa-history"></i> آخر بصمات الحضور</h3></div>
+                        <div class="card-body">
+                            <div class="recent-attendance" id="recentAttendance">
+                                <div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد بصمات مسجلة بعد</p></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-header"><h3><i class="fas fa-trophy"></i> الأكثر التزاماً هذا الشهر</h3></div>
+                        <div class="card-body"><canvas id="chartTopEmployees"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="dashboard-card full-width">
+                    <div class="card-header"><h3><i class="fas fa-chart-bar"></i> توزيع الموظفين حسب الأقسام</h3></div>
+                    <div class="card-body">
+                        <div class="dept-distribution" id="deptDistribution">
+                            <div class="empty-state"><i class="fas fa-users-slash"></i><p>لم تتم إضافة أي موظفين بعد</p></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ بصمة الحضور ============ -->
+            <section class="page" id="page-attendance">
+                <div class="attendance-container">
+                    <div class="attendance-header">
+                        <h2><i class="fas fa-fingerprint"></i> نظام بصمة الوجه - تعرف ذكي 1:N</h2>
+<p>قف أمام الكاميرا واضغط "تسجيل البصمة" وسيتم التعرف على وجهك تلقائياً</p>
+                    </div>
+                    <div class="attendance-grid">
+                        <div class="camera-section">
+                            <div class="camera-frame small">
+                                <video id="video" autoplay muted playsinline webkit-playsinline></video>
+                                <canvas id="overlay"></canvas>
+                                <div class="camera-overlay" id="cameraOverlay">
+                                    <div class="face-frame"><span></span><span></span><span></span><span></span></div>
+                                </div>
+                                <div class="camera-status" id="cameraStatus">
+                                    <i class="fas fa-circle"></i><span>الكاميرا غير مفعلة</span>
+                                </div>
+                            </div>
+                            <div class="camera-controls">
+                                <button class="btn btn-primary" id="startCameraBtn"><i class="fas fa-video"></i> تشغيل الكاميرا</button>
+                                <button class="btn btn-success" id="captureBtn" disabled><i class="fas fa-fingerprint"></i> تسجيل البصمة</button>
+                                <button class="btn btn-danger" id="stopCameraBtn" disabled><i class="fas fa-video-slash"></i> إيقاف الكاميرا</button>
+                            </div>
+                        </div>
+
+                        <div class="attendance-info">
+                            <div class="info-card">
+                                <h3><i class="fas fa-tasks"></i> نوع العملية</h3>
+                                <div class="radio-group">
+                                    <label class="radio-card">
+                                        <input type="radio" name="attendanceType" value="auto" checked>
+                                        <div class="radio-content"><i class="fas fa-magic"></i><span>تلقائي</span></div>
+                                    </label>
+                                    <label class="radio-card">
+                                        <input type="radio" name="attendanceType" value="checkin">
+                                        <div class="radio-content"><i class="fas fa-sign-in-alt"></i><span>دخول</span></div>
+                                    </label>
+                                    <label class="radio-card">
+                                        <input type="radio" name="attendanceType" value="checkout">
+                                        <div class="radio-content"><i class="fas fa-sign-out-alt"></i><span>خروج</span></div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="info-card status-card">
+                                <h3><i class="fas fa-info-circle"></i> الحالة</h3>
+                                <div id="statusMessage" class="status-message">
+                                    <i class="fas fa-clock"></i><p>جاهز للتعرف التلقائي</p>
+                                </div>
+                            </div>
+
+                            <div class="info-card">
+                                <div class="card-header-with-actions">
+                                    <h3><i class="fas fa-list"></i> بصمات اليوم</h3>
+                                    <input type="text" id="todaySearchInput" class="search-mini" placeholder="بحث...">
+                                </div>
+                                <div id="todayAttendance" class="today-list">
+                                    <div class="empty-state-small"><p>لا توجد بصمات اليوم</p></div>
+                                </div>
+                                <div class="info-card-actions" data-require-admin>
+                                    <button class="btn btn-sm btn-secondary" id="manualAttendanceBtn"><i class="fas fa-edit"></i> إضافة سجل يدوي</button>
+                                    <button class="btn btn-sm btn-warning" id="bulkCheckoutBtn"><i class="fas fa-sign-out-alt"></i> تسجيل خروج للجميع</button>
+                                    <button class="btn btn-sm btn-danger" id="bulkPresentBtn"><i class="fas fa-users"></i> تسجيل الجميع كحاضرين (طوارئ)</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ الموظفون ============ -->
+            <section class="page" id="page-employees">
+                <div class="page-header-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="employeeSearch" placeholder="بحث ذكي: اسم، رقم، هاتف، إيميل، قسم، وظيفة...">
+                    </div>
+                    <div class="header-actions">
+                        <select id="filterDepartment" class="form-select-small">
+                            <option value="">كل الأقسام</option>
+                        </select>
+                        <select id="filterStatus" class="form-select-small">
+                            <option value="active">النشطون فقط</option>
+                            <option value="">الكل</option>
+                            <option value="inactive">المعطّلون فقط</option>
+                        </select>
+                        <button class="btn btn-primary" id="addEmployeeBtn" data-require-supervisor><i class="fas fa-user-plus"></i> إضافة موظف</button>
+                    </div>
+                </div>
+                <div class="employees-grid" id="employeesGrid">
+                    <div class="empty-state-card"><i class="fas fa-users-slash"></i><h3>لا يوجد موظفون مسجلون</h3><p>قم بإضافة موظف جديد للبدء</p></div>
+                </div>
+            </section>
+
+            <!-- ============ الأقسام ============ -->
+            <section class="page" id="page-departments">
+                <div class="departments-container" id="departmentsContainer"></div>
+            </section>
+
+            <!-- ============ التقارير ============ -->
+            <section class="page" id="page-reports">
+                <div class="reports-header">
+                    <h2><i class="fas fa-chart-bar"></i> تقارير الحضور والانصراف</h2>
+                    <div class="filters-row">
+                        <div class="filter-item"><label>من تاريخ:</label><input type="date" id="reportFromDate" class="form-input"></div>
+                        <div class="filter-item"><label>إلى تاريخ:</label><input type="date" id="reportToDate" class="form-input"></div>
+                        <div class="filter-item"><label>القسم:</label><select id="reportDepartment" class="form-select"><option value="">كل الأقسام</option></select></div>
+                        <button class="btn btn-primary" id="generateReportBtn"><i class="fas fa-search"></i> عرض التقرير</button>
+                        <button class="btn btn-success" id="exportReportCsvBtn"><i class="fas fa-file-csv"></i> CSV</button>
+                        <button class="btn btn-info" id="exportReportPdfBtn"><i class="fas fa-file-pdf"></i> PDF</button>
+                        <button class="btn btn-secondary" id="printReportBtn"><i class="fas fa-print"></i> طباعة</button>
+                    </div>
+                </div>
+
+                <div id="reportTotals" class="report-totals"></div>
+
+                <div class="report-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>اسم الموظف</th>
+                                <th>القسم</th>
+                                <th>الوظيفة</th>
+                                <th>التاريخ</th>
+                                <th>وقت الدخول</th>
+                                <th>وقت الخروج</th>
+                                <th>المدة</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTableBody">
+                            <tr><td colspan="9" class="empty-row"><div class="empty-state"><i class="fas fa-folder-open"></i><p>لا توجد بيانات في التقرير</p></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="calendar-section">
+                    <div class="reports-header">
+                        <h2><i class="fas fa-calendar-alt"></i> العرض الشهري التقويمي</h2>
+                        <div class="filters-row">
+                            <div class="filter-item"><label>الموظف:</label><select id="calendarEmployee" class="form-select"><option value="">-- اختر --</option></select></div>
+                            <div class="filter-item"><label>الشهر:</label><input type="month" id="calendarMonth" class="form-input"></div>
+                        </div>
+                    </div>
+                    <div id="calendarContainer" class="calendar-wrap"></div>
+                </div>
+            </section>
+
+            <!-- ============ الرواتب ============ -->
+            <section class="page" id="page-salaries">
+                <div class="salaries-header">
+                    <h2><i class="fas fa-money-bill-wave"></i> الرواتب والخصومات</h2>
+                    <div class="filters-row">
+                        <div class="filter-item"><label>الشهر:</label><input type="month" id="salaryMonth" class="form-input"></div>
+                        <button class="btn btn-primary" id="calculateSalariesBtn"><i class="fas fa-calculator"></i> احتساب الرواتب</button>
+                    </div>
+                </div>
+
+                <div class="salary-info-banner">
+                    <div class="info-banner-item"><i class="fas fa-coins"></i><div><strong>الراتب الأساسي الافتراضي</strong><p id="defaultSalaryDisplay">--</p></div></div>
+                    <div class="info-banner-item"><i class="fas fa-calendar-day"></i><div><strong>أيام العمل في الشهر</strong><p id="workDaysCount">--</p></div></div>
+                    <div class="info-banner-item"><i class="fas fa-percentage"></i><div><strong>قيمة خصم اليوم</strong><p id="dailyDeduction">--</p></div></div>
+                </div>
+
+                <div class="report-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>اسم الموظف</th>
+                                <th>القسم</th>
+                                <th>أيام الحضور</th>
+                                <th>أيام الغياب</th>
+                                <th>أيام الإجازة</th>
+                                <th>الراتب الأساسي</th>
+                                <th>الخصومات</th>
+                                <th>الصافي</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salariesTableBody">
+                            <tr><td colspan="9" class="empty-row"><div class="empty-state"><i class="fas fa-folder-open"></i><p>اختر شهراً واضغط على "احتساب الرواتب"</p></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ============ الإجازات ============ -->
+            <section class="page" id="page-leaves">
+                <div class="page-header-actions">
+                    <div class="filters-row">
+                        <div class="filter-item"><label>الموظف:</label><select id="leaveFilterEmployee" class="form-select"><option value="">كل الموظفين</option></select></div>
+                        <div class="filter-item"><label>الحالة:</label>
+                            <select id="leaveFilterStatus" class="form-select">
+                                <option value="">الكل</option>
+                                <option value="pending">قيد الانتظار</option>
+                                <option value="approved">معتمد</option>
+                                <option value="rejected">مرفوض</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" id="addLeaveBtn"><i class="fas fa-plus"></i> طلب إجازة جديد</button>
+                    </div>
+                </div>
+                <div class="leaves-balances-card">
+                    <h3><i class="fas fa-chart-bar"></i> رصيد الإجازات السنوية</h3>
+                    <div id="leaveBalances"></div>
+                </div>
+                <div id="leavesContainer"></div>
+            </section>
+
+            <!-- ============ العطل الرسمية ============ -->
+            <section class="page" id="page-holidays">
+                <div class="page-header-actions">
+                    <button class="btn btn-primary" id="addHolidayBtn" data-require-admin><i class="fas fa-plus"></i> إضافة عطلة رسمية</button>
+                </div>
+                <div id="holidaysContainer"></div>
+            </section>
+
+            <!-- ============ سجل التدقيق ============ -->
+            <section class="page" id="page-audit">
+                <div class="page-header-actions">
+                    <div class="filters-row">
+                        <div class="filter-item"><label>نوع العملية:</label><select id="auditFilterAction" class="form-select"><option value="">الكل</option></select></div>
+                        <div class="filter-item"><label>التاريخ:</label><input type="date" id="auditFilterDate" class="form-input"></div>
+                        <button class="btn btn-success" id="auditExportBtn"><i class="fas fa-download"></i> تصدير CSV</button>
+                        <button class="btn btn-danger" id="auditClearBtn" data-require-admin><i class="fas fa-trash"></i> مسح السجل</button>
+                    </div>
+                </div>
+                <div id="auditContainer"></div>
+            </section>
+
+            <!-- ============ الإعدادات ============ -->
+            <section class="page" id="page-settings">
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3><i class="fas fa-clock"></i> إعدادات الدوام</h3>
+                        <div class="form-group"><label>وقت الدخول:</label><input type="time" id="checkinTime" class="form-input"></div>
+                        <div class="form-group"><label>وقت الخروج:</label><input type="time" id="checkoutTime" class="form-input"></div>
+                        <div class="form-group"><label>فترة السماح للتأخير (بالدقائق):</label><input type="number" id="graceMinutes" class="form-input" min="0" max="60"></div>
+                        <div class="form-group"><label>الراتب الشهري الأساسي (دينار):</label><input type="number" id="baseSalary" class="form-input"></div>
+                        <div class="form-group"><label>الرصيد السنوي للإجازات (يوم):</label><input type="number" id="annualLeaveBalance" class="form-input"></div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="halfDayOnMissingCheckout">
+                                <span>دخول بدون خروج = نصف يوم (وإلا يحتسب يوم كامل)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3><i class="fas fa-calendar-week"></i> أيام العطلة الأسبوعية</h3>
+                        <p class="settings-hint">اختر الأيام التي لا تُحتسب أيام عمل</p>
+                        <div class="weekend-days">
+                            <label class="checkbox-pill"><input type="checkbox" id="weekend_sunday"><span>الأحد</span></label>
+                            <label class="checkbox-pill"><input type="checkbox" id="weekend_monday"><span>الإثنين</span></label>
+                            <label class="checkbox-pill"><input type="checkbox" id="weekend_tuesday"><span>الثلاثاء</span></label>
+                            <label class="checkbox-pill"><input type="checkbox" id="weekend_wednesday"><span>الأربعاء</span></label>
+                            <label class="checkbox-pill"><input type="checkbox" id="weekend_thursday"><span>الخميس</span></label>
+                            <label class="checkbox-pill"><input type="checkbox" id="weekend_friday"><span>الجمعة</span></label>
+                            <label class="checkbox-pill"><input type="checkbox" id="weekend_saturday"><span>السبت</span></label>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3><i class="fas fa-bell"></i> التنبيهات والبصمة</h3>
+                        <div class="form-group"><label>تنبيه التأخير:</label><input type="time" id="lateAlertTime" class="form-input"></div>
+                        <div class="form-group"><label>تذكير الخروج:</label><input type="time" id="checkoutReminderTime" class="form-input"></div>
+                        <div class="form-group"><label>عتبة بصمة الوجه (0.4-0.6):</label><input type="number" id="faceThreshold" class="form-input" step="0.05" min="0.3" max="0.7"></div>
+                        <div class="form-group">
+                            <label class="checkbox-label"><input type="checkbox" id="soundEnabled"><span>تفعيل صوت تأكيد البصمة</span></label>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <button class="btn btn-primary btn-block" id="saveSettingsBtn"><i class="fas fa-save"></i> حفظ جميع الإعدادات</button>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3><i class="fas fa-database"></i> النسخ الاحتياطي</h3>
+                        <div id="storageInfo"></div>
+                        <div style="margin-top:15px;display:flex;gap:10px;flex-wrap:wrap">
+                            <button class="btn btn-success" id="exportBackupBtn"><i class="fas fa-download"></i> تصدير نسخة كاملة</button>
+                            <button class="btn btn-info" id="importBackupBtn" data-require-admin><i class="fas fa-upload"></i> استيراد نسخة</button>
+                            <input type="file" id="importBackupFile" accept=".json" style="display:none">
+                        </div>
+                        <h4 style="margin-top:20px"><i class="fas fa-archive"></i> النسخ التلقائية اليومية</h4>
+                        <div id="autoBackupsList"></div>
+                    </div>
+
+                    <div class="settings-card danger-card" data-require-admin>
+                        <h3><i class="fas fa-exclamation-triangle"></i> منطقة الخطر</h3>
+                        <p>هذه العمليات لا يمكن التراجع عنها — تتطلب تأكيد بكلمة المرور</p>
+                        <button class="btn btn-warning" id="clearAttendanceBtn"><i class="fas fa-eraser"></i> مسح كل بصمات الحضور</button>
+                        <button class="btn btn-danger" id="clearAllBtn"><i class="fas fa-trash-alt"></i> مسح كل بيانات النظام</button>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3><i class="fas fa-power-off"></i> بدء الاستخدام الرسمي</h3>
+                        <div id="systemActivationStatus" class="about-info"></div>
+                        <button class="btn btn-success btn-block" id="activateSystemBtn"><i class="fas fa-play"></i> بدء الاستخدام الرسمي الآن</button>
+                        <p class="settings-hint" style="margin-top:12px">بعد الضغط على الزر سيتم اعتماد تاريخ اليوم كبداية رسمية لاحتساب الغياب والرواتب والتنبيهات، ولا يمكن إيقافه لاحقاً.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+    </div>
+
+    <!-- ============ النوافذ المنبثقة ============ -->
+    <div class="modal-overlay" id="modalOverlay"></div>
+
+    <!-- إضافة/تعديل موظف -->
+    <div class="modal modal-large" id="employeeModal">
+        <div class="modal-header">
+            <h3 id="employeeModalTitle"><i class="fas fa-user-plus"></i> إضافة موظف جديد</h3>
+            <button class="modal-close" data-modal="employeeModal"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="employeeForm">
+                <input type="hidden" id="employeeId">
+                <input type="hidden" id="employeePhotoData">
+
+                <div class="photo-upload-section">
+                    <img id="employeePhotoPreview" class="photo-preview" style="display:none">
+                    <label for="employeePhotoFile" class="photo-upload-btn">
+                        <i class="fas fa-camera"></i> رفع صورة شخصية
+                    </label>
+                    <input type="file" id="employeePhotoFile" accept="image/*" style="display:none">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group"><label>الاسم الكامل *</label><input type="text" id="employeeName" required class="form-input"></div>
+                    <div class="form-group"><label>الرقم الوظيفي *</label><input type="text" id="employeeNumber" required class="form-input"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>القسم *</label><select id="employeeDepartment" required class="form-select"></select></div>
+                    <div class="form-group"><label>الوظيفة *</label><select id="employeeJob" required class="form-select"><option value="">-- اختر الوظيفة --</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>رقم الهاتف</label><input type="tel" id="employeePhone" class="form-input"></div>
+                    <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="employeeEmail" class="form-input"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>تاريخ التعيين</label><input type="date" id="employeeHireDate" class="form-input"></div>
+                    <div class="form-group"><label>الراتب الأساسي للموظف</label><input type="number" id="employeeBaseSalary" class="form-input"></div>
+                </div>
+                <div class="form-group"><label>الرصيد السنوي للإجازات</label><input type="number" id="employeeLeaveBalance" class="form-input" value="21"></div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" data-modal="employeeModal">إلغاء</button>
+            <button class="btn btn-primary" id="saveEmployeeBtn"><i class="fas fa-save"></i> حفظ</button>
+        </div>
+    </div>
+
+    <!-- الوصف الوظيفي -->
+    <div class="modal modal-large" id="jobDescModal">
+        <div class="modal-header">
+            <h3 id="jobDescTitle"><i class="fas fa-file-alt"></i> الوصف الوظيفي</h3>
+            <button class="modal-close" data-modal="jobDescModal"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body"><div id="jobDescContent" class="job-description-content"></div></div>
+        <div class="modal-footer"><button class="btn btn-primary" data-modal="jobDescModal">إغلاق</button></div>
+    </div>
+
+    <!-- تأكيد عام -->
+    <div class="modal modal-small" id="confirmModal">
+        <div class="modal-header"><h3 id="confirmTitle"><i class="fas fa-question-circle"></i> تأكيد العملية</h3></div>
+        <div class="modal-body"><p id="confirmMessage">هل أنت متأكد من إجراء هذه العملية؟</p></div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="confirmCancelBtn">إلغاء</button>
+            <button class="btn btn-danger" id="confirmOkBtn">تأكيد</button>
+        </div>
+    </div>
+
+    <!-- تأكيد بكلمة المرور -->
+    <div class="modal modal-small" id="passwordConfirmModal">
+        <div class="modal-header"><h3 id="pwdConfirmTitle"><i class="fas fa-lock"></i> تأكيد العملية</h3></div>
+        <div class="modal-body">
+            <p id="pwdConfirmMessage">يرجى إدخال كلمة المرور للمتابعة</p>
+            <input type="password" id="pwdConfirmInput" class="form-input" placeholder="••••••••" style="margin-top:15px">
+            <p id="pwdConfirmError" class="login-error" style="margin-top:10px"></p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="pwdConfirmCancel">إلغاء</button>
+            <button class="btn btn-primary" id="pwdConfirmOk">تأكيد</button>
+        </div>
+    </div>
+
+    <!-- تغيير كلمة المرور -->
+    <div class="modal modal-small" id="changePasswordModal">
+        <div class="modal-header">
+            <h3><i class="fas fa-key"></i> تغيير كلمة المرور</h3>
+            <button class="modal-close" data-modal="changePasswordModal"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <p id="cpForceMsg" class="warning-msg" style="display:none"><i class="fas fa-exclamation-triangle"></i> يجب تغيير كلمة المرور قبل المتابعة</p>
+            <div class="form-group"><label>كلمة المرور القديمة</label><input type="password" id="cpOld" class="form-input"></div>
+            <div class="form-group"><label>كلمة المرور الجديدة (6 أحرف على الأقل)</label><input type="password" id="cpNew" class="form-input"></div>
+            <div class="form-group"><label>تأكيد كلمة المرور</label><input type="password" id="cpConfirm" class="form-input"></div>
+            <p id="cpError" class="login-error"></p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" id="cpSubmitBtn"><i class="fas fa-check"></i> تغيير</button>
+        </div>
+    </div>
+
+    <!-- تسجيل بصمة الوجه -->
+    <div class="modal modal-large" id="faceRegisterModal">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-shield"></i> تسجيل بصمة الوجه</h3>
+            <button class="modal-close" data-modal="faceRegisterModal"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <p class="modal-info">سيتم التقاط 5 لقطات متتالية للحصول على بصمة دقيقة</p>
+            <div class="register-face-container">
+                <div class="camera-frame small">
+                    <video id="registerVideo" autoplay muted playsinline webkit-playsinline></video>
+                    <div class="camera-overlay"><div class="face-frame"><span></span><span></span><span></span><span></span></div></div>
+                </div>
+                <div class="register-info">
+                    <p id="registerStatus" class="register-status">اضغط على "تشغيل الكاميرا" للبدء</p>
+                    <div class="register-actions">
+                        <button class="btn btn-primary" id="startRegisterCamBtn"><i class="fas fa-video"></i> تشغيل الكاميرا</button>
+                        <button class="btn btn-success" id="captureRegisterBtn" disabled><i class="fas fa-camera"></i> التقاط 5 لقطات</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" data-modal="faceRegisterModal">إغلاق</button></div>
+    </div>
+
+    <!-- البصمة السريعة - نفس نظام التصوير الموحّد -->
+    <div class="modal modal-large" id="quickAttendanceModal">
+        <div class="modal-header">
+            <h3><i class="fas fa-fingerprint"></i> البصمة السريعة - تسجيل حضور وانصراف</h3>
+            <button class="modal-close" data-modal="quickAttendanceModal"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <p class="modal-info">قف أمام الكاميرا — سيتم التعرف على وجهك تلقائياً وتسجيل الحضور أو الانصراف</p>
+            <div class="register-face-container">
+                <div class="camera-frame small">
+                    <video id="quickVideo" autoplay muted playsinline webkit-playsinline></video>
+                    <canvas id="quickOverlay"></canvas>
+                    <div class="camera-overlay"><div class="face-frame"><span></span><span></span><span></span><span></span></div></div>
+                    <div class="camera-status" id="quickCameraStatus">
+                        <i class="fas fa-circle"></i><span>الكاميرا غير مفعلة</span>
+                    </div>
+                </div>
+                <div class="register-info">
+                    <p id="quickStatus" class="register-status">اضغط على "تشغيل الكاميرا" للبدء</p>
+                    <div class="quick-att-type">
+                        <label class="radio-card-mini"><input type="radio" name="quickAttType" value="auto" checked><span><i class="fas fa-magic"></i> تلقائي</span></label>
+                        <label class="radio-card-mini"><input type="radio" name="quickAttType" value="checkin"><span><i class="fas fa-sign-in-alt"></i> دخول</span></label>
+                        <label class="radio-card-mini"><input type="radio" name="quickAttType" value="checkout"><span><i class="fas fa-sign-out-alt"></i> خروج</span></label>
+                    </div>
+                    <div class="register-actions">
+                        <button class="btn btn-primary" id="quickStartCamBtn"><i class="fas fa-video"></i> تشغيل الكاميرا</button>
+                        <button class="btn btn-success" id="quickCaptureBtn" disabled><i class="fas fa-fingerprint"></i> تسجيل البصمة</button>
+                        <button class="btn btn-danger" id="quickStopCamBtn" disabled><i class="fas fa-video-slash"></i> إيقاف الكاميرا</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-secondary" data-modal="quickAttendanceModal">إغلاق</button></div>
+    </div>
+
+    <!-- إضافة سجل حضور يدوي -->
+    <div class="modal modal-large" id="manualAttModal">
+        <div class="modal-header">
+            <h3><i class="fas fa-edit"></i> سجل حضور يدوي</h3>
+            <button class="modal-close" data-modal="manualAttModal"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="manualAttForm">
+                <input type="hidden" id="manualAttId">
+                <div class="form-row">
+                    <div class="form-group"><label>الموظف *</label><select id="manualAttEmployee" required class="form-select"></select></div>
+                    <div class="form-group"><label>النوع *</label><select id="manualAttType" required class="form-select"><option value="checkin">دخول</option><option value="checkout">خروج</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>التاريخ *</label><input type="date" id="manualAttDate" required class="form-input"></div>
+                    <div class="form-group"><label>الوقت *</label><input type="time" id="manualAttTime" required class="form-input"></div>
+                </div>
+                <div class="form-group">
+                    <label>سبب التعديل اليدوي * (إلزامي)</label>
+                    <textarea id="manualAttReason" required class="form-input" rows="3" placeholder="اشرح سبب التعديل اليدوي - سيتم حفظ السبب في سجل التدقيق"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" data-modal="manualAttModal">إلغاء</button>
+            <button class="btn btn-primary" id="saveManualAttBtn"><i class="fas fa-save"></i> حفظ</button>
+        </div>
+    </div>
+
+    <!-- طلب إجازة -->
+    <div class="modal modal-large" id="leaveModal">
+        <div class="modal-header">
+            <h3><i class="fas fa-umbrella-beach"></i> طلب إجازة</h3>
+            <button class="modal-close" data-modal="leaveModal"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="leaveForm">
+                <input type="hidden" id="leaveId">
+                <div class="form-row">
+                    <div class="form-group"><label>الموظف *</label><select id="leaveEmployee" required class="form-select"></select></div>
+                    <div class="form-group"><label>نوع الإجازة *</label><select id="leaveType" required class="form-select"></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>من تاريخ *</label><input type="date" id="leaveFromDate" required class="form-input"></div>
+                    <div class="form-group"><label>إلى تاريخ *</label><input type="date" id="leaveToDate" required class="form-input"></div>
+                </div>
+                <div class="form-group">
+                    <label>السبب / الملاحظات</label>
+                    <textarea id="leaveReason" class="form-input" rows="3"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" data-modal="leaveModal">إلغاء</button>
+            <button class="btn btn-primary" id="saveLeaveBtn"><i class="fas fa-save"></i> حفظ الطلب</button>
+        </div>
+    </div>
+
+    <!-- إضافة عطلة رسمية -->
+    <div class="modal modal-small" id="holidayModal">
+        <div class="modal-header">
+            <h3><i class="fas fa-calendar-day"></i> عطلة رسمية</h3>
+            <button class="modal-close" data-modal="holidayModal"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="holidayForm">
+                <input type="hidden" id="holidayId">
+                <div class="form-group"><label>اسم العطلة *</label><input type="text" id="holidayName" required class="form-input" placeholder="مثل: عيد الفطر"></div>
+                <div class="form-group"><label>التاريخ *</label><input type="date" id="holidayDate" required class="form-input"></div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" data-modal="holidayModal">إلغاء</button>
+            <button class="btn btn-primary" id="saveHolidayBtn"><i class="fas fa-save"></i> حفظ</button>
+        </div>
+    </div>
+
+    <!-- شاشة النجاح الاحتفالية -->
+    <div class="success-animation" id="successAnimation">
+        <div class="success-content">
+            <div class="success-icon"><i class="fas fa-check-circle"></i></div>
+            <h2>تم التعرف بنجاح!</h2>
+            <p class="sa-employee-name" id="saName"></p>
+            <div class="sa-details">
+                <div class="sa-item"><span>العملية:</span><strong id="saType"></strong></div>
+                <div class="sa-item"><span>الوقت:</span><strong id="saTime"></strong></div>
+                <div class="sa-item"><span>الثقة:</span><strong id="saConfidence"></strong></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== الفوتر ========== -->
+<footer class="site-footer">
+    <div class="footer-container">
+        <div class="footer-content">
+            <div class="footer-main-text">
+                <p>بمبادرة مميزة من المعلم <strong>حسن العنزي</strong>، جاءت فكرة هذا المشروع، حيث قام الطالب <strong>عدي المشاقبة</strong> بتصميمه وتطويره، وتم إنجازه بشكل منظم وواضح يحقق هدفه ويعكس الجهد المبذول فيه.</p>
+            </div>
+
+            <div class="footer-info-grid">
+                <div class="footer-info-item footer-info-clickable" id="openDevCardBtn" role="button" tabindex="0" title="اضغط لعرض معلومات المطور">
+                    <i class="fas fa-user-tie"></i>
+                    <div class="footer-info-text">
+                        <span class="footer-label">المصمم والمطور:</span>
+                        <span class="footer-value">عدي المشاقبة</span>
+                    </div>
+                    <i class="fas fa-external-link-alt footer-info-arrow"></i>
+                </div>
+
+<div class="footer-info-item">
+    <i class="fas fa-school"></i>
+    <div class="footer-info-text">
+        <span class="footer-label">المدرسة:</span>
+        <span class="footer-value">عكرمة الثانوية للبنين</span>
+    </div>
+</div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 نظام محاكاة الشركات - جميع الحقوق محفوظة</p>
+        </div>
+    </div>
+</footer>
+
+<!-- ========== بطاقة المطور المنبثقة ========== -->
+<div class="oday-popup-overlay" id="odayPopupOverlay">
+    <button class="oday-popup-close" id="odayPopupClose" aria-label="إغلاق">
+        <i class="fas fa-times"></i>
+    </button>
+    <div class="oday-card-wrapper">
+        <div class="oday-label-wrap">
+            <div class="oday-label-line"></div>
+            <div class="oday-label-text">معلومات المطور</div>
+            <div class="oday-label-line oday-r"></div>
+        </div>
+
+        <div class="oday-scene">
+            <div class="oday-card" id="odayCard">
+                <!-- الوجه الأمامي -->
+                <div class="oday-face oday-face-front">
+                    <div class="oday-pattern"></div>
+                    <div class="oday-metal-sheen"></div>
+                    <div class="oday-orn oday-orn-tl"></div>
+                    <div class="oday-orn oday-orn-tr"></div>
+                    <div class="oday-orn oday-orn-bl"></div>
+                    <div class="oday-orn oday-orn-br"></div>
+                    <div class="oday-glow-edge"></div>
+                    <div class="oday-content">
+                        <div class="oday-accent-bar">
+                            <div class="oday-bar-line"></div>
+                            <div class="oday-bar-diamond"></div>
+                            <div class="oday-bar-line2"></div>
+                        </div>
+                        <div class="oday-name">عدي المشاقبة</div>
+                        <div class="oday-divider"></div>
+                        <div class="oday-links">
+                            <a class="oday-link" href="https://github.com/mashaqbehoday" target="_blank" rel="noopener">
+                                <div class="oday-icon oday-icon-gh">
+                                    <svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                                </div>
+                                <div class="oday-link-body">
+                                    <span class="oday-link-label">GitHub</span>
+                                    <span class="oday-link-val">mashaqbehoday</span>
+                                </div>
+                                <span class="oday-ext">↗</span>
+                            </a>
+                            <a class="oday-link" href="https://www.linkedin.com/in/oday-mashaqbeh-603698407/" target="_blank" rel="noopener">
+                                <div class="oday-icon oday-icon-li">
+                                    <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                                </div>
+                                <div class="oday-link-body">
+                                    <span class="oday-link-label">لينكد إن</span>
+                                    <span class="oday-link-val">Oday Mashaqbeh</span>
+                                </div>
+                                <span class="oday-ext">↗</span>
+                            </a>
+                            <a class="oday-link" href="mailto:mashaqbehoday6@gmail.com">
+                                <div class="oday-icon oday-icon-gm">
+                                    <svg viewBox="0 0 24 24"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 010 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+                                </div>
+                                <div class="oday-link-body">
+                                    <span class="oday-link-label">البريد الإلكتروني</span>
+                                    <span class="oday-link-val">mashaqbehoday6@gmail.com</span>
+                                </div>
+                                <span class="oday-ext">↗</span>
+                            </a>
+                            <a class="oday-link" href="https://www.instagram.com/mashaqbehoday/" target="_blank" rel="noopener">
+                                <div class="oday-icon oday-icon-ig">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                                </div>
+                                <div class="oday-link-body">
+                                    <span class="oday-link-label">انستغرام</span>
+                                    <span class="oday-link-val">mashaqbehoday</span>
+                                </div>
+                                <span class="oday-ext">↗</span>
+                            </a>
+                        </div>
+                        <div class="oday-bottom-bar"><div class="oday-monogram">O · M</div></div>
+                    </div>
+                </div>
+
+                <!-- الوجه الخلفي -->
+                <div class="oday-face oday-face-back">
+                    <div class="oday-pattern"></div>
+                    <div class="oday-metal-sheen"></div>
+                    <div class="oday-orn oday-orn-tl"></div>
+                    <div class="oday-orn oday-orn-tr"></div>
+                    <div class="oday-orn oday-orn-bl"></div>
+                    <div class="oday-orn oday-orn-br"></div>
+                    <div class="oday-glow-edge"></div>
+                    <div class="oday-content">
+                        <div class="oday-accent-bar">
+                            <div class="oday-bar-line"></div>
+                            <div class="oday-bar-diamond"></div>
+                            <div class="oday-bar-line2"></div>
+                        </div>
+                        <div class="oday-name">Oday Mashaqbeh</div>
+                        <div class="oday-divider"></div>
+                        <div class="oday-links">
+                            <a class="oday-link" href="https://github.com/mashaqbehoday" target="_blank" rel="noopener">
+                                <div class="oday-icon oday-icon-gh">
+                                    <svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                                </div>
+                                <div class="oday-link-body">
+                                    <span class="oday-link-label">GitHub</span>
+                                    <span class="oday-link-val">mashaqbehoday</span>
+                                </div>
+                                <span class="oday-ext">↗</span>
+                            </a>
+                            <a class="oday-link" href="https://www.linkedin.com/in/oday-mashaqbeh-603698407/" target="_blank" rel="noopener">
+                                <div class="oday-icon oday-icon-li">
+                                    <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                                </div>
+                                <div class="oday-link-body">
+                                    <span class="oday-link-label">LinkedIn</span>
+                                    <span class="oday-link-val">Oday Mashaqbeh</span>
+                                </div>
+                                <span class="oday-ext">↗</span>
+                            </a>
+                            <a class="oday-link" href="mailto:mashaqbehoday6@gmail.com">
+                                <div class="oday-icon oday-icon-gm">
+                                    <svg viewBox="0 0 24 24"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 010 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+                                </div>
+                                <div class="oday-link-body">
+                                    <span class="oday-link-label">Email</span>
+                                    <span class="oday-link-val">mashaqbehoday6@gmail.com</span>
+                                </div>
+                                <span class="oday-ext">↗</span>
+                            </a>
+                            <a class="oday-link" href="https://www.instagram.com/mashaqbehoday/" target="_blank" rel="noopener">
+                                <div class="oday-icon oday-icon-ig">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                                </div>
+                                <div class="oday-link-body">
+                                    <span class="oday-link-label">Instagram</span>
+                                    <span class="oday-link-val">mashaqbehoday</span>
+                                </div>
+                                <span class="oday-ext">↗</span>
+                            </a>
+                        </div>
+                        <div class="oday-bottom-bar"><div class="oday-monogram">O · M</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== سكربت تشغيل بطاقة المطور ========== -->
+<script>
+(function() {
+    const openBtn = document.getElementById('openDevCardBtn');
+    const overlay = document.getElementById('odayPopupOverlay');
+    const closeBtn = document.getElementById('odayPopupClose');
+
+    if (openBtn && overlay) {
+        const openCard = () => {
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        };
+        const closeCard = () => {
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        };
+
+        openBtn.addEventListener('click', openCard);
+        openBtn.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(); }
+        });
+
+        if (closeBtn) closeBtn.addEventListener('click', closeCard);
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) closeCard(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && overlay.classList.contains('active')) closeCard();
+        });
+    }
+})();
+</script>
+
+
+    <!-- التنبيهات -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/face.js"></script>
+    <script src="js/salary.js"></script>
+    <script src="js/leaves.js"></script>
+    <script src="js/holidays.js"></script>
+    <script src="js/audit.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/backup.js"></script>
+    <script src="js/app.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
